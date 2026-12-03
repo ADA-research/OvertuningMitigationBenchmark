@@ -152,8 +152,8 @@ The visualization release consists of two gzip-compressed CSV files and one gzip
 
 These results can be obtained by running the benchmark. Alternatively, we have released them for our full benchmark and they can be downloaded here:
 
-- [trajectories.csv.gz](https://github.com/ADA-research/OvertuningMitigationBenchmark/releases/download/v1.0.1/trajectories.csv.gz)
 - [preprocessed_results.csv.gz](https://github.com/ADA-research/OvertuningMitigationBenchmark/releases/download/v1.0.1/preprocessed_results.csv.gz)
+- [trajectories.csv.gz](https://github.com/ADA-research/OvertuningMitigationBenchmark/releases/download/v1.0.1/trajectories.csv.gz)
 - [configurations.jsonl.gz](https://github.com/ADA-research/OvertuningMitigationBenchmark/releases/download/v1.0.1/configurations.jsonl.gz)
 
 The detailed column definitions, row meanings, and the configuration file format are in [docs/result_tables.md](docs/result_tables.md). We do not publish the full results and artifacts, including labels and model predictions. Please contact us if you would like to use them. The plotting pipeline only needs the two CSV files. With them present in `src/visualizations/data`, you can run the plotting pipeline with:
@@ -173,11 +173,11 @@ If you use our benchmark's code or data in a scientific publication, please cite
 
 ```bibtex
 @inproceedings{
-schroder2026a,
-title={A Large-Scale Study of Overtuning Mitigation Strategies in Hyperparameter Optimization},
-author={Sietse Schr{\"o}der and Zubin Zellmann and Matthias Feurer and Mitra Baratchi and Jan N. van Rijn and Bernd Bischl},
-booktitle={AutoML 2026 Methods Track},
-year={2026},
-url={https://openreview.net/forum?id=pX6n6ca762}
+    schroder2026a,
+    title={A Large-Scale Study of Overtuning Mitigation Strategies in Hyperparameter Optimization},
+    author={Sietse Schr{\"o}der and Zubin Zellmann and Matthias Feurer and Mitra Baratchi and Jan N. van Rijn and Bernd Bischl},
+    booktitle={AutoML 2026 Methods Track},
+    year={2026},
+    url={https://openreview.net/forum?id=pX6n6ca762}
 }
 ```
