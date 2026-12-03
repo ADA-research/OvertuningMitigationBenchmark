@@ -12,7 +12,9 @@ from tqdm import tqdm
 
 from typing import Callable, List, TextIO
 from src.metrics.metric import Metric
+from src.visualizations.preprocessing.config_export import export_configurations
 from src.visualizations.preprocessing.shared_utils import (
+    CONFIGURATIONS_FILE,
     RESULTS_FILE,
     TRAJECTORIES_FILE,
     coerce_predictions_for_metric,
@@ -1087,11 +1089,14 @@ def preprocess_multiple_experiments(
         output_path: str = "src/visualizations/data",
     verbose: bool = True,
     recalculate: bool = False,
+    export_configs: bool = True,
+    config_export_n_jobs: int = 1,
 ) -> None:
     """Combine per-experiment outputs into RESULTS_FILE and TRAJECTORIES_FILE in *output_path*.
 
     Per-experiment CSVs stay in their experiment directories; these two
-    gzip-compressed files are the only combined outputs.
+    gzip-compressed files are the combined result tables. Unless *export_configs*
+    is False, all evaluated configurations are also written to CONFIGURATIONS_FILE.
     """
     output_dir = Path(output_path)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -1227,3 +1232,11 @@ def preprocess_multiple_experiments(
                     )
 
     _log_combined_trajectory_dataset_run_counts(output_dir=output_dir, verbose=verbose)
+
+    if export_configs:
+        export_configurations(
+            experiment_dirs,
+            output_dir / CONFIGURATIONS_FILE,
+            n_jobs=config_export_n_jobs,
+            verbose=verbose,
+        )

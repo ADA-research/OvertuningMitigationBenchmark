@@ -140,21 +140,23 @@ python -m src.visualizations.preprocessing.pipeline \
     --output-dir src/visualizations/data
 ```
 
-The output directory receives `preprocessed_results.csv.gz` and `trajectories.csv.gz`.
+The output directory receives `preprocessed_results.csv.gz`, `trajectories.csv.gz`, and `configurations.jsonl.gz`. The last file contains every evaluated hyperparameter configuration nested by `experiment_id` and `iteration` (with an extra `mlplan_phase1`/`mlplan_phase2` level for ML-Plan); see [docs/result_tables.md](docs/result_tables.md). Pass `--no-config-export` to skip it, or `--config-export-jobs -1` to export it with all CPUs.
 
 ### 3. Released Result Tables and Plotting Pipeline
 
-The visualization release consists of two gzip-compressed CSV files:
+The visualization release consists of two gzip-compressed CSV files and one gzip-compressed JSON Lines file:
 
 - `preprocessed_results.csv.gz`: fold-level/configuration results, used as a compact analysis table and as the normalization-anchor source.
 - `trajectories.csv.gz`: iteration-by-iteration incumbent results for each included method; this is the input used by the plotting pipeline.
+- `configurations.jsonl.gz`: every evaluated hyperparameter configuration (one per iteration, with native JSON values), nested by `experiment_id` and `iteration` (plus an `mlplan_phase1`/`mlplan_phase2` level for ML-Plan). These keys match the `experiment_id` and `iteration` columns of the two CSV files.
 
 These results can be obtained by running the benchmark. Alternatively, we have released them for our full benchmark and they can be downloaded here:
 
 - [trajectories.csv.gz](https://github.com/ADA-research/OvertuningMitigationBenchmark/releases/download/v1.0.0/trajectories.csv.gz)
 - [preprocessed_results.csv.gz](https://github.com/ADA-research/OvertuningMitigationBenchmark/releases/download/v1.0.0/preprocessed_results.csv.gz)
+- [configurations.jsonl.gz](https://github.com/ADA-research/OvertuningMitigationBenchmark/releases/download/v1.0.0/configurations.jsonl.gz)
 
-The detailed column definitions and row meanings are in [docs/result_tables.md](docs/result_tables.md). We do not publish the full results and artifacts, including labels and model predictions. Please contact us if you would like to use them. With these two files present in `src/visualizations/data`, you can run the plotting pipeline with:
+The detailed column definitions, row meanings, and the configuration file format are in [docs/result_tables.md](docs/result_tables.md). We do not publish the full results and artifacts, including labels and model predictions. Please contact us if you would like to use them. The plotting pipeline only needs the two CSV files. With them present in `src/visualizations/data`, you can run the plotting pipeline with:
 
 ```bash
 python -m src.visualizations.plotting.run \
