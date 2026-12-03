@@ -10,6 +10,7 @@ warnings.filterwarnings("ignore", category=UserWarning, module="sklearn")
 # Combined outputs written by preprocessing and read by plotting.
 RESULTS_FILE = "preprocessed_results.csv.gz"
 TRAJECTORIES_FILE = "trajectories.csv.gz"
+CONFIGURATIONS_FILE = "configurations.jsonl.gz"
 
 
 DATASET_INSTANCE_COUNTS: dict[str, int] = {

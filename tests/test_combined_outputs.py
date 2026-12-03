@@ -18,8 +18,9 @@ from src.visualizations.preprocessing.preprocessing import (
     append_csv_file,
     preprocess_multiple_experiments,
 )
+from src.visualizations.preprocessing import preprocessing
 from src.visualizations.preprocessing.pipeline import discover_experiment_dirs
-from src.visualizations.preprocessing.shared_utils import RESULTS_FILE, TRAJECTORIES_FILE
+from src.visualizations.preprocessing.shared_utils import CONFIGURATIONS_FILE, RESULTS_FILE, TRAJECTORIES_FILE
 
 GZIP_MAGIC = b"\x1f\x8b"
 METHODS = list(TRAJECTORY_FILES_BY_METHOD)
@@ -84,7 +85,10 @@ def combined(tmp_path):
     }).to_csv(exp_dirs[0] / "results_post_hoc_ensemble.csv", index=False)
 
     out_dir = tmp_path / "out"
-    preprocess_multiple_experiments([str(d) for d in exp_dirs], output_path=str(out_dir), verbose=False)
+    # The synthetic experiments have no raw configurations to export.
+    preprocess_multiple_experiments(
+        [str(d) for d in exp_dirs], output_path=str(out_dir), verbose=False, export_configs=False,
+    )
     return exp_dirs, out_dir
 
 
@@ -93,6 +97,18 @@ def test_only_two_gzip_files_are_written(combined):
     assert sorted(os.listdir(out_dir)) == sorted([RESULTS_FILE, TRAJECTORIES_FILE])
     for name in (RESULTS_FILE, TRAJECTORIES_FILE):
         assert (out_dir / name).read_bytes()[:2] == GZIP_MAGIC
+
+
+@pytest.mark.parametrize("export_configs", [None, False])
+def test_configuration_export_is_default_and_can_be_disabled(combined, monkeypatch, export_configs):
+    exp_dirs, out_dir = combined
+    calls = []
+    monkeypatch.setattr(preprocessing, "export_configurations", lambda *args, **kwargs: calls.append(args))
+    kwargs = {} if export_configs is None else {"export_configs": export_configs}
+
+    preprocess_multiple_experiments([str(d) for d in exp_dirs], output_path=str(out_dir), verbose=False, **kwargs)
+
+    assert calls == ([] if export_configs is False else [([str(d) for d in exp_dirs], out_dir / CONFIGURATIONS_FILE)])
 
 
 def test_results_round_trip(combined):

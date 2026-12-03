@@ -3,6 +3,7 @@ from pathlib import Path
 
 from src.visualizations.preprocessing.preprocessing import preprocess_multiple_experiments
 from src.visualizations.preprocessing.shared_utils import (
+    CONFIGURATIONS_FILE,
     RESULTS_FILE,
     TRAJECTORIES_FILE,
     get_experiment_dataset_id,
@@ -60,6 +61,17 @@ if __name__ == "__main__":
         default=Path("src/visualizations/data"),
         help="Directory for the combined gzip CSV outputs (default: src/visualizations/data)",
     )
+    parser.add_argument(
+        "--no-config-export",
+        action="store_true",
+        help=f"Skip writing all evaluated hyperparameter configurations to {CONFIGURATIONS_FILE}.",
+    )
+    parser.add_argument(
+        "--config-export-jobs",
+        type=int,
+        default=1,
+        help="Number of processes for the configuration export (-1 uses all CPUs).",
+    )
     args = parser.parse_args()
 
     try:
@@ -71,9 +83,13 @@ if __name__ == "__main__":
         experiment_dirs=[str(path) for path in experiment_dirs],
         output_path=str(args.output_dir),
         recalculate=args.recalculate,
+        export_configs=not args.no_config_export,
+        config_export_n_jobs=args.config_export_jobs,
     )
 
     print(
         f"Saved combined outputs to {args.output_dir / RESULTS_FILE} "
         f"and {args.output_dir / TRAJECTORIES_FILE}"
     )
+    if not args.no_config_export:
+        print(f"Saved configurations to {args.output_dir / CONFIGURATIONS_FILE}")

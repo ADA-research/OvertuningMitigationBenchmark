@@ -1,12 +1,14 @@
 # Released Result Tables
 
-This document describes the two combined files produced by
+This document describes the combined files produced by
 `src/visualizations/preprocessing/pipeline.py` and distributed for analysis:
 
 - `preprocessed_results.csv.gz` (fold-level/configuration results)
 - `trajectories.csv.gz` (long-form trajectories, with a `method` column)
+- `configurations.jsonl.gz` (every evaluated hyperparameter configuration; see
+  [Table 3](#table-3-configurationsjsonlgz))
 
-Both are UTF-8 CSV files compressed with gzip. They can be read directly with
+The first two are UTF-8 CSV files compressed with gzip. They can be read directly with
 Pandas using `pd.read_csv("...csv.gz")`; Pandas detects gzip from the filename.
 The CSV format does not carry a formal type schema. Blank fields usually mean
 that a value is not applicable or was unavailable. Treat identifier columns as
@@ -174,3 +176,80 @@ at or below `1e-14` makes the corresponding normalized value undefined
 ML-Plan has no multi-iteration trajectory; its regret, overtuning, and
 meta-overfitting fields are blank/NaN. Other missing values generally indicate
 that a quantity does not apply or was not produced.
+
+## Table 3: `configurations.jsonl.gz`
+
+### Structure and key
+
+A gzip-compressed [JSON Lines](https://jsonlines.org/) file. Each line is one
+experiment: a JSON object with a single key, the `experiment_id` from Tables 1
+and 2, mapping iterations to configurations:
+
+```json
+{"<experiment_id>": {"0": {"model": "LGBM", "LGBM_learning_rate": 0.05, ...}, "1": {...}}}
+```
+
+ML-Plan restarts `iteration` at 0 in its second phase, so ML-Plan experiments
+have an extra phase level:
+
+```json
+{"<experiment_id>": {"mlplan_phase1": {"0": {...}, ...}, "mlplan_phase2": {"0": {...}, ...}}}
+```
+
+A configuration is therefore uniquely identified by `(experiment_id,
+iteration)`, or `(experiment_id, mlplan_phase, iteration)` for ML-Plan.
+Iteration keys are the `iteration` values as strings, since JSON keys are always
+strings.
+
+Each configuration lists the hyperparameters as stored in the run's
+`configs.yaml`, with the same names as in the search spaces. Values use native
+JSON types (integer, float, boolean, string), recovered from each run's
+ConfigSpace definition. Inactive conditional hyperparameters are omitted.
+Categorical labels such as `"None"` for `dim_reducer` are strings naming the
+choice, not missing values. Index-encoded architectures (`FastAIMLP_layers`,
+`RealMLP_hidden_layer_sizes`) are explained in the corresponding search-space
+modules.
+
+Each released run's configuration iterations exactly match the iterations in
+its history. The export fails if they differ.
+
+### Looking up configurations for Table 1
+
+Table 1 has no explicit phase column. For ML-Plan rows (`mitigation ==
+"mlplan"`), phase 1 rows have a blank `mlplan_score` and phase 2 rows have a
+value. Loading every experiment into Python needs several GB of memory, so
+stream the file and keep only the experiments you need:
+
+```python
+import gzip
+import json
+
+import pandas as pd
+
+results = pd.read_csv("preprocessed_results.csv.gz")
+wanted = set(results["experiment_id"])
+
+configs = {}
+with gzip.open("configurations.jsonl.gz", "rt") as f:
+    for line in f:
+        configs.update((k, v) for k, v in json.loads(line).items() if k in wanted)
+
+
+def configuration(row):
+    entry = configs[row["experiment_id"]]
+    if row["mitigation"] == "mlplan":
+        entry = entry["mlplan_phase1" if pd.isna(row["mlplan_score"]) else "mlplan_phase2"]
+    return entry[str(row["iteration"])]
+
+
+results["configuration"] = results.apply(configuration, axis=1)
+```
+
+In Table 2, `iteration` is the trajectory step, and the scored incumbent may come
+from an earlier iteration. Looking up that iteration gives the configuration
+evaluated at that step, not necessarily the incumbent. ML-Plan trajectories
+contain only one final row.
+
+The pipeline writes this file by default. Pass `--no-config-export` to skip it,
+or regenerate it alone with
+`python -m src.visualizations.preprocessing.config_export`.

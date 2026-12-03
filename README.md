@@ -140,7 +140,7 @@ python -m src.visualizations.preprocessing.pipeline \
     --output-dir src/visualizations/data
 ```
 
-The output directory receives `preprocessed_results.csv.gz` and `trajectories.csv.gz`.
+The output directory receives `preprocessed_results.csv.gz`, `trajectories.csv.gz`, and `configurations.jsonl.gz`. The last file contains every evaluated hyperparameter configuration nested by `experiment_id` and `iteration` (with an extra `mlplan_phase1`/`mlplan_phase2` level for ML-Plan); see [docs/result_tables.md](docs/result_tables.md). Pass `--no-config-export` to skip it, or `--config-export-jobs -1` to export it with all CPUs.
 
 ### 3. Released Result Tables and Plotting Pipeline
 
